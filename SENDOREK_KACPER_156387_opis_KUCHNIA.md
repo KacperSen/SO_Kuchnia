@@ -1,7 +1,7 @@
 # Temat 4: Kuchnia w restauracji „fast food” – opis projektu i plan testów
 
-**Autor:** Kacper Sendorek
-**Nr albumu:** 156387 
+**Autor:** Kacper Sendorek  
+**Nr albumu:** 156387  
 **Repozytorium:** https://github.com/KacperSen/SO_Kuchnia
 
 ## 1. Opis zadania
@@ -34,12 +34,14 @@ Całą kuchnią zarządza kierownik – od jego poleceń zależy, czy kuchnia, m
 
 - **Pracownik (3 procesy, po jednym na stanowisko):** odbiera zamówienie od generatora, pobiera składniki z magazynu, przygotowuje danie i odkłada je do pojemnika swojego stanowiska (P1, P2 lub P3). Gdy brakuje składnika, zasypia do czasu dostawy. Gdy pojemnik jest pełny, zasypia do czasu odebrania dania.
 
+- **Wydawka (1 proces, założenie własne):** w losowych momentach odbiera gotowe dania z pojemników stanowisk i wydaje je klientom, zwalniając miejsce w pojemnikach. Gdy wszystkie pojemniki są puste, zasypia do czasu przygotowania dania. W treści tematu nie określono, kto opróżnia pojemniki.
+
 ### 1.2 Zasoby i synchronizacja
 
 Procesy korzystają z dwóch rodzajów zasobów współdzielonych:
 
 - **Magazyn (pojemność P jednostek)** – dostawcy wkładają do niego składniki, a pracownicy je wyjmują.
-- **Pojemniki na gotowe dania (pojemność P1, P2, P3)** – pracownik danego stanowiska odkłada do nich dania, które następnie są wydawane klientom.
+- **Pojemniki na gotowe dania (pojemność P1, P2, P3)** – pracownik danego stanowiska odkłada do nich dania, a wydawka je odbiera.
 
 Synchronizacja musi zagwarantować, że:
 
@@ -62,7 +64,7 @@ Synchronizacja musi zagwarantować, że:
 ### Test 3: Brak zamówień
 - **Warunki początkowe:** kuchnia działa normalnie.
 - **Akcja:** zatrzymanie procesu generatora zamówień.
-- **Oczekiwany rezultat:** pracownicy zasypiają w oczekiwaniu na zamówienie, a dostawcy – po zapełnieniu magazynu – w oczekiwaniu na wolne miejsce; polecenie `top` pokazuje, że procesy nie zużywają procesora.
+- **Oczekiwany rezultat:** pracownicy zasypiają w oczekiwaniu na zamówienie, wydawka – po opróżnieniu pojemników – w oczekiwaniu na danie, a dostawcy – po zapełnieniu magazynu – w oczekiwaniu na wolne miejsce; polecenie `top` pokazuje, że procesy nie zużywają procesora.
 
 ### Test 4: Zapis i odtworzenie stanu magazynu
 - **Warunki początkowe:** kuchnia działa, w magazynie znajdują się składniki.
