@@ -3,34 +3,49 @@
 #include <stdlib.h>
 #include <sys/wait.h>
 
+
+// Tworzy proces potomny i uruchamia w nim podany program.
+// program  - sciezka do programu, np. "./dostawca"
+// argument - napis przekazany jako argv[1] albo NULL, gdy program nie przyjmuje argumentow
+// Zwraca PID utworzonego dziecka.
+pid_t uruchom(char *program, char *argument)
+{
+    pid_t pid = fork();
+
+    if (pid == -1) {
+        perror("fork");
+        exit(1);
+    }
+
+    if (pid == 0) {
+        execl(program, program, argument, NULL);
+        perror("execl");
+        exit(1);       
+    }
+
+    return pid;          
+}
+
+
 int main(void)
 {
 
-    for (int i = 0; i < 4; i++)
-    {
+        char numer[16];
 
-        pid_t pid = fork();
-
-        if (pid == -1)
-        {
-            perror("fork");
-            exit(1);
-        }
-
-        else if (pid == 0)
-        {
-
-            char numer[16];
-            snprintf(numer, sizeof(numer), "%d", i+1);
-
-            char *args[] = {"dostawca", numer, NULL};
-            execv("./dostawca", args);
-            perror("execv");
-            exit(1);
-        }
+    for (int i = 0; i < 4; i++) {
+        snprintf(numer, sizeof(numer), "%d", i + 1);
+        uruchom("./dostawca", numer);
     }
 
-    for (int y = 0; y < 4; y++){
+      for (int i = 0; i < 3; i++) {
+        snprintf(numer, sizeof(numer), "%d", i + 1);
+        uruchom("./pracownik", numer);
+    }
+
+    uruchom("./generator", NULL);
+    uruchom("./wydawka", NULL);
+
+    for (int y = 0; y < 9; y++){
 
         int status;
 
@@ -41,12 +56,12 @@ int main(void)
             continue;
         }
 
-        printf("Kierownik: dostawca PID %ld zakonczyl prace z kodem %d\n", (long)zakonczony, WEXITSTATUS(status));
+        printf("Kierownik: proces PID %ld zakonczyl prace z kodem %d\n", (long)zakonczony, WEXITSTATUS(status));
 
     }
 
 
-    printf("Kierownik: wszyscy dostawcy zakonczyli prace\n");
+    printf("Kierownik: wszystkie procesy zakonczyly prace\n");
 
     return 0;
 }
