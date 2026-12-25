@@ -33,6 +33,7 @@ int main(void)
 
     char numer[16];
     char komunikat[128];
+    char linia[32];
     int liczba_dzieci = 0;
     pid_t dzieci[9];
 
@@ -52,6 +53,36 @@ int main(void)
 
     dzieci[liczba_dzieci++] = uruchom("./generator", NULL);
     dzieci[liczba_dzieci++] = uruchom("./wydawka", NULL);
+
+    while (1)
+    {
+        printf("1 - kuchnia konczy prace\n");
+        printf("2 - magazyn konczy prace\n");
+        printf("3 - dostawcy koncza prace\n");
+        printf("4 - kuchnia i magazyn koncza prace\n");
+        printf("0 - koniec symulacji\n");
+        printf("Wybierz: ");
+        fgets(linia, sizeof(linia), stdin);
+
+        char *koniec;
+
+        long wybor = strtol(linia, &koniec, 10);
+
+        if (wybor < 0 || wybor > 4 || (*koniec != '\0' && *koniec != '\n') || koniec == linia) {
+
+            printf("Nie mozesz dokonac tego wyboru \n");
+
+            continue;
+        }
+
+        if (wybor == 0){
+            loguj("Kierownik", "Koncze symulacje");
+            break;
+        }
+
+
+        printf("Wpis jest dobry, wybrano: %ld\n", wybor);
+    }
 
     for (int y = 0; y < liczba_dzieci; y++)
     {
