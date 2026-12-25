@@ -1,19 +1,20 @@
 all: kierownik dostawca pracownik generator wydawka
 
-kierownik: kierownik.c
-	gcc -Wall -o kierownik kierownik.c
+kierownik: kierownik.c logger.c logger.h
+	gcc -Wall kierownik.c logger.c -o kierownik
 
-dostawca: dostawca.c
-	gcc -Wall -o dostawca dostawca.c
+dostawca: dostawca.c logger.c logger.h
+	gcc -Wall dostawca.c logger.c -o dostawca
 
-pracownik: pracownik.c
-	gcc -Wall -o pracownik pracownik.c
+pracownik: pracownik.c logger.c logger.h
+	gcc -Wall pracownik.c logger.c -o pracownik
 
-generator: generator.c
-	gcc -Wall -o generator generator.c
+generator: generator.c logger.c logger.h
+	gcc -Wall generator.c logger.c -o generator
 
-wydawka: wydawka.c
-	gcc -Wall -o wydawka wydawka.c
+wydawka: wydawka.c logger.c logger.h
+	gcc -Wall wydawka.c logger.c -o wydawka
+
 clean:
 	rm -f kierownik
 	rm -f dostawca

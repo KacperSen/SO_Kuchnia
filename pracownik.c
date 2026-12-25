@@ -1,13 +1,19 @@
 #include <stdio.h>
 #include <unistd.h>
+#include "logger.h"
 
-int main(int argc, char *argv[]) {
-    if (argc != 2) {
+int main(int argc, char *argv[])
+{
+    if (argc != 2)
+    {
         printf("Uzycie: ./pracownik <stanowisko>\n");
         return 1;
     }
 
-    printf("Pracownik stanowiska %s, PID = %d - zaczynam prace\n", argv[1], getpid());
+    char nazwa[256];
+
+    snprintf(nazwa, sizeof(nazwa), "Pracownik stanowiska %s", argv[1]);
+    loguj(nazwa, "Rozpoczynam prace");
 
     return 0;
 }

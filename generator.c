@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <unistd.h>
+#include "logger.h"
 
 int main(int argc, char *argv[]) {
     if (argc != 1) {
@@ -7,7 +8,6 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    printf("Generator zamowien, PID = %d - zaczynam prace\n", getpid());
-
+    loguj("Generator", "Rozpoczynam prace");
     return 0;
 }

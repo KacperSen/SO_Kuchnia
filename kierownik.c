@@ -2,6 +2,7 @@
 #include <unistd.h>
 #include <stdlib.h>
 #include <sys/wait.h>
+#include "logger.h"
 
 // Tworzy proces potomny i uruchamia w nim podany program.
 // program  - sciezka do programu, np. "./dostawca"
@@ -31,8 +32,11 @@ int main(void)
 {
 
     char numer[16];
+    char komunikat[128];
     int liczba_dzieci = 0;
     pid_t dzieci[9];
+
+    loguj("Kierownik", "Uruchamiam wszystkie procesy");
 
     for (int i = 0; i < 4; i++)
     {
@@ -62,16 +66,20 @@ int main(void)
             continue;
         }
 
-        printf("Kierownik: proces PID %ld zakonczyl prace z kodem %d\n", (long)zakonczony, WEXITSTATUS(status));
+        snprintf(komunikat, sizeof(komunikat), "Proces PID %ld zakonczyl prace z kodem %d", (long)zakonczony, WEXITSTATUS(status));
+        loguj("Kierownik", komunikat);
     }
-    printf("\nKierownik: lista wszystkich uruchomionych PID-ow (%d):\n", liczba_dzieci);
+
+    snprintf(komunikat, sizeof(komunikat), "Lista wszystkich uruchomionych PID-ow (%d):", liczba_dzieci);
+    loguj("Kierownik", komunikat);
 
     for (int i = 0; i < liczba_dzieci; i++)
     {
-        printf("  Dziecko [%d]: PID %ld\n", i, (long)dzieci[i]);
+        snprintf(komunikat, sizeof(komunikat), "Dziecko [%d]: PID %ld", i, (long)dzieci[i]);
+        loguj("Kierownik", komunikat);
     }
 
-    printf("Kierownik: wszystkie procesy zakonczyly prace\n");
+    loguj("Kierownik", "Wszystkie procesy zakonczyly prace");
 
     return 0;
 }
