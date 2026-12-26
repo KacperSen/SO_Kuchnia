@@ -2,6 +2,7 @@
 #include <unistd.h>
 #include <stdlib.h>
 #include <sys/wait.h>
+#include <signal.h>
 #include "logger.h"
 
 // Tworzy proces potomny i uruchamia w nim podany program.
@@ -27,6 +28,24 @@ pid_t uruchom(char *program, char *argument)
 
     return pid;
 }
+// Wysyla podany sygnal do procesow z tablicy o indeksach od pierwszy do ostatni wlacznie
+// dzieci - tablica z procesami
+// pierwszy - indeks pierwszego procesu
+// ostatni - indeks ostatniego procesu
+// sygnal - numer sygnalu
+// nic nie zwraca
+void wyslij_sygnal(pid_t dzieci[], int pierwszy, int ostatni, int sygnal)
+{
+
+    for (int i = pierwszy; i <= ostatni; i++)
+    {
+
+        if (kill(dzieci[i], sygnal) == -1)
+        {
+            perror("kill");
+        }
+    }
+}
 
 int main(void)
 {
@@ -35,7 +54,7 @@ int main(void)
     char komunikat[128];
     char linia[32];
     int liczba_dzieci = 0;
-    pid_t dzieci[9];
+    pid_t dzieci[9]; // 0-3 dostawcy, 4-6 pracownicy, 7 - generator, 8 - wydawka
 
     loguj("Kierownik", "Uruchamiam wszystkie procesy");
 
@@ -62,26 +81,48 @@ int main(void)
         printf("4 - kuchnia i magazyn koncza prace\n");
         printf("0 - koniec symulacji\n");
         printf("Wybierz: ");
-        fgets(linia, sizeof(linia), stdin);
+        if (fgets(linia, sizeof(linia), stdin) == NULL){
+
+            printf("\n");
+            loguj("Kierownik","Koniec wejścia (CTRL + D) - koncze symulacje");
+            wyslij_sygnal(dzieci, 0, (liczba_dzieci - 1), SIGUSR1);
+            break;
+        }
 
         char *koniec;
 
         long wybor = strtol(linia, &koniec, 10);
 
-        if (wybor < 0 || wybor > 4 || (*koniec != '\0' && *koniec != '\n') || koniec == linia) {
+        if (wybor < 0 || wybor > 4 || (*koniec != '\0' && *koniec != '\n') || koniec == linia)
+        {
 
             printf("Nie mozesz dokonac tego wyboru \n");
 
             continue;
         }
 
-        if (wybor == 0){
-            loguj("Kierownik", "Koncze symulacje");
+        if (wybor == 0)
+        {
+            loguj("Kierownik", "Polecenie 0 - Koncze symulacje");
+            wyslij_sygnal(dzieci, 0, (liczba_dzieci - 1), SIGUSR1);
             break;
         }
-
-
-        printf("Wpis jest dobry, wybrano: %ld\n", wybor);
+        else if(wybor == 1){
+            loguj("Kierownik", "Polecenie 1 - Kuchnia konczy prace");
+            wyslij_sygnal(dzieci, 4, 6, SIGUSR1);
+        }
+        else if(wybor == 2){
+            loguj("Kierownik", "Polecenie 2 - Magazyn konczy prace");
+        
+        }
+        else if(wybor == 3){
+            loguj("Kierownik", "Polecenie 3 - Dostawcy koncza prace");
+            wyslij_sygnal(dzieci, 0, 3, SIGUSR1);
+        }
+        else if(wybor == 4){
+            loguj("Kierownik", "Polecenie 4 - Kuchnia i magazyn koncza prace");
+            wyslij_sygnal(dzieci, 4, 6, SIGUSR1);
+        }
     }
 
     for (int y = 0; y < liczba_dzieci; y++)
