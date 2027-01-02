@@ -4,6 +4,8 @@
 #include <sys/wait.h>
 #include <signal.h>
 #include "logger.h"
+#include "ipc.h"
+#include "kuchnia.h"
 
 // Tworzy proces potomny i uruchamia w nim podany program.
 // program  - sciezka do programu, np. "./dostawca"
@@ -28,7 +30,7 @@ pid_t uruchom(char *program, char *argument)
 
     return pid;
 }
-// Wysyla podany sygnal do procesow z tablicy o indeksach od pierwszy do ostatni wlacznie
+// Wysyla podany sygnal do procesow z tablicy o indeksach od pierwszego do ostatniego wlacznie
 // dzieci - tablica z procesami
 // pierwszy - indeks pierwszego procesu
 // ostatni - indeks ostatniego procesu
@@ -42,7 +44,7 @@ void wyslij_sygnal(pid_t dzieci[], int pierwszy, int ostatni, int sygnal)
 
         if (kill(dzieci[i], sygnal) == -1)
         {
-            perror("kill");
+            perror("kill"); 
         }
     }
 }
@@ -57,6 +59,28 @@ int main(void)
     pid_t dzieci[9]; // 0-3 dostawcy, 4-6 pracownicy, 7 - generator, 8 - wydawka
 
     loguj("Kierownik", "Uruchamiam wszystkie procesy");
+
+    int shm_id = utworz_pamiec(KLUCZ_MAGAZYN, sizeof(struct Magazyn));
+
+    struct Magazyn *magazyn = dolacz_pamiec(shm_id);
+
+    for (int i = 0; i < LICZBA_SKLADNIKOW; i++)
+    {
+        magazyn->ilosc[i] = 0;
+    }
+    
+    magazyn->zajete = 0;
+
+    magazyn->pojemnosc = POJEMNOSC_MAGAZYNU;
+
+    int sem_id = utworz_semafory(KLUCZ_SEMAFORY, 1);
+
+    ustaw_semafor(sem_id, SEM_MAGAZYN, 1);
+
+    snprintf(komunikat, sizeof(komunikat), "Magazyn utworzony, pojemnosc %d", POJEMNOSC_MAGAZYNU);
+
+    loguj("Kierownik", komunikat);
+
 
     for (int i = 0; i < 4; i++)
     {
@@ -84,7 +108,7 @@ int main(void)
         if (fgets(linia, sizeof(linia), stdin) == NULL){
 
             printf("\n");
-            loguj("Kierownik","Koniec wejścia (CTRL + D) - koncze symulacje");
+            loguj("Kierownik","Koniec wejscia (CTRL + D) - koncze symulacje");
             wyslij_sygnal(dzieci, 0, (liczba_dzieci - 1), SIGUSR1);
             break;
         }
@@ -141,6 +165,16 @@ int main(void)
         snprintf(komunikat, sizeof(komunikat), "Proces PID %ld zakonczyl prace z kodem %d", (long)zakonczony, WEXITSTATUS(status));
         loguj("Kierownik", komunikat);
     }
+
+
+    odlacz_pamiec(magazyn);
+
+    usun_pamiec(shm_id);
+
+    usun_semafory(sem_id);
+
+    loguj("Kierownik", "Struktury IPC zostaly usuniete");
+
 
     snprintf(komunikat, sizeof(komunikat), "Lista wszystkich uruchomionych PID-ow (%d):", liczba_dzieci);
     loguj("Kierownik", komunikat);
