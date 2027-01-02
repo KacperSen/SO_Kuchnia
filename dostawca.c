@@ -4,6 +4,10 @@
 #include <fcntl.h>  // open i flagi O_...
 #include <string.h>
 #include <signal.h>
+#include "ipc.h"
+#include "kuchnia.h"
+
+
 
 volatile sig_atomic_t koniec = 0;
 
@@ -35,11 +39,32 @@ int main(int argc, char *argv[])
         return 1;
     }
 
+
+    int shm_id = utworz_pamiec(KLUCZ_MAGAZYN, sizeof(struct Magazyn));
+
+    struct Magazyn *magazyn = dolacz_pamiec(shm_id);
+
+    int sem_id = utworz_semafory(KLUCZ_SEMAFORY, 1);
+
+
     char nazwa[256];
 
     snprintf(nazwa, sizeof(nazwa), "Dostawca %s", argv[1]);
     loguj(nazwa, "Rozpoczynam prace");
 
+
+    sem_P(sem_id, SEM_MAGAZYN);
+
+    magazyn->ilosc[BULKA]++;
+    magazyn->zajete++;
+
+    int ile_bulek = magazyn->ilosc[BULKA];
+
+    sem_V(sem_id, SEM_MAGAZYN);
+
+    char buf[128];
+    snprintf(buf, sizeof(buf), "Dostarczylem bullke, w magazynie znajduja sie %d bulki", ile_bulek);
+    loguj(nazwa, buf);
 
     while (koniec == 0)
     {
@@ -48,6 +73,8 @@ int main(int argc, char *argv[])
 
 
     loguj(nazwa, "Koncze prace (polecenie kierownika)");
+
+    odlacz_pamiec(magazyn);
     
     return 0;
 }

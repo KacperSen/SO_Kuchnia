@@ -3,8 +3,8 @@ all: kierownik dostawca pracownik generator wydawka
 kierownik: kierownik.c logger.c logger.h ipc.c ipc.h kuchnia.h
 	gcc -Wall kierownik.c logger.c ipc.c -o kierownik
 
-dostawca: dostawca.c logger.c logger.h
-	gcc -Wall dostawca.c logger.c -o dostawca
+dostawca: dostawca.c logger.c logger.h ipc.c ipc.h kuchnia.h 
+	gcc -Wall dostawca.c logger.c ipc.c -o dostawca
 
 pracownik: pracownik.c logger.c logger.h
 	gcc -Wall pracownik.c logger.c -o pracownik

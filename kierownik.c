@@ -166,6 +166,8 @@ int main(void)
         loguj("Kierownik", komunikat);
     }
 
+    snprintf(komunikat, sizeof(komunikat), "Stan koncowy magazynu: bulek = %d, zajete = %d", magazyn->ilosc[BULKA], magazyn->zajete);
+    loguj("Kierownik", komunikat);
 
     odlacz_pamiec(magazyn);
 
